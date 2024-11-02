@@ -190,8 +190,6 @@ pihole -a -p <password>
 
 For the finale configuration, go into settings in pihole and change the upstream DNS to the docker container IP addresses of cloudflared. Now that should be it for the raspberry pi, change your DNS server (typically your router) to point to the raspberry pi and boom.... you are done.
 
-<img src="https://github.com/user-attachments/assets/ec1399ff-109d-4830-ad8d-698d63ad988f" width="700" />
-
 ## Bitwarden/Vaultwarden
 Bitwarden is a password manager and vaultwarden is a more lightweight option that you can host yourself. This works with the bitwarden app and extension. 
 
