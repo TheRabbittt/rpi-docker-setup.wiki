@@ -10,44 +10,48 @@
 ---
 
 ## Prerequisites
-* Enough storage for your particular needs, I used a 128GB Micro SD-card and for all of the services above I have only claimed 8GB of space so far.
-* An accessible Rasperry Pi with an installed and updated OS. I had [Raspberry Pi OS](https://www.raspberrypi.com/software/) (64-Bit) installed which is based on debian. Although what you choose is up to you, just make sure you know the commands for that particular distro or OS.
-* Static IP on the Raspberry Pi is highly recommended.
+* Adequate storage for your needs. (Example: a 128GB microSD card with 8GB used for the services below.)
+* A Raspberry Pi with an installed and updated OS. (I used [Raspberry Pi OS](https://www.raspberrypi.com/software/) 64-bit, based on Debian, but any OS should work as long as you know the commands for it.)
+* A static IP address for the Raspberry Pi is highly recommended.
 
 
 ## Installing Docker
 
-To get started we need to install ```docker``` & ```docker-compose```.
+To get started, install ```docker``` and ```docker-compose```.
 
-Docker is a tool used to automate deployment of applications in lightweight containers. Containers are isolated from one another and can be connected through other ways. The benfit to containers compared to VMs is that they use fewer resources because the containers share the services of a single OS.
+Docker is a tool that simplifies application deployment in lightweight containers. Containers share the same OS resources, so they’re more efficient than virtual machines.
 
-Docker compose is a tool that makes it easier to deploy single and multiple docker containers. These is where the YAML files come in which is that we use to configure the containers. It is basically just a standard that defines how to configure and start a container.
+Docker Compose is a tool that simplifies the setup of multiple Docker containers through YAML configuration files.
 
-Note: Installation varies depending on OS or distro, read and follow the instructions on how to do it on your OS/Distro, [Dockers Official Site](https://docs.docker.com/desktop/install/debian/)
+    Note: Installation varies by OS. Refer to [Docker's Official Site](https://docs.docker.com/desktop/install/debian/) for detailed instructions on your specific OS.
 #### Docker on Debian 
 ``` Bash
 curl -sSl https://get.docker.com | sh
 ```
-If you’re smarter than me, avoid running Linux as admin/root, you should add your user to the docker group to skip typing sudo each time you want to start a docker container. You might have to log out and log back in for this to work.
+To avoid running Docker commands as root, add your user to the Docker group:
 ``` Bash
 sudo usermod -aG docker ${whoami}
 ```
-Verify that docker is installed by running your very first container.
+You may need to log out and back in for this to take effect.
+
+Verify that Docker is installed by running your first container:
 ``` Bash
 sudo docker run hello-world
 ```
-Install docker compose 
+Install docker compose:
 ``` Bash
 sudo apt-get install docker-compose-plugin
 ```
-Verify that it worked
+Verify that Docker Compose is installed:
 ``` Bash
 docker compose version
 ```
 
 ## NGINX Proxy Manager
 
-This is a proxy manager which you use to manage your existing domains and determine which application a domain should reach. With this, you can create domain names for your applications. For example, instead of typing in the Pi-Hole IP address each time you want to reach the GUI, you can create a domain such as pihole.website.io. Obviously, this wouldn't be public, and only devices that can reach the NGINX Proxy Manager will be able to take advantage of this. This video shows how to do it, although I used deSEC, which is free: https://www.youtube.com/watch?v=qlcVx-k-02E. You can technically skip this step for all the services except for Vaultwarden. Although the other docker-compose files are configured in mind with nginx proxy manager, meaning that the services I want to reach through a domain name are also added to the proxy network.
+NGINX Proxy Manager lets you manage domains and control which application each domain points to. For example, you can create a domain name for Pi-hole (e.g., pihole.website.io) instead of using its IP address. This setup won’t be public; only devices connected to NGINX Proxy Manager will access these domains.
+
+    Tutorial: [Video Guide](https://www.youtube.com/watch?v=qlcVx-k-02E) (I used deSEC for DNS, which is free.)
 
 ``` Bash
 services:
@@ -76,15 +80,16 @@ networks:
 ```
 
 
-Run the proxy using a compose file and this compose command.
+Run NGINX Proxy Manager with the following Docker Compose configuration:
 ``` Bash
 docker compose up -d
 ```
-To reach NGINX Proxy Manager {raspberrypiIP}:81
-## Portainer
-Portainer is a platform that can be used to manage docker and docker containers. It gives you a pretty GUI to monitor and manage your containers. 
+Access NGINX Proxy Manager at {raspberrypiIP}:81.
 
-To begin, I like to keep directories of each service/application that I am using and putting the correspondent docker-compose.yml file in those directories. 
+## Portainer
+Portainer is a GUI tool for managing Docker containers.
+
+To organize, I create a directory for each service/application and place the corresponding Docker Compose file in that directory.
 
 ##### Portainer Compose File
 ``` Bash
@@ -116,17 +121,15 @@ networks:
     external: true
 
 ```
-Run portainer using compose file
+Run Portainer with:
 ``` Bash
 docker compose up -d
 ```
-It's that simple, you should know be able to head to https://{raspberrypiIP}:9443 in your browser and reach portainer. 
+Access Portainer at https://{raspberrypiIP}:9443.
 
 ## Pi-Hole + Cloudflared
 
-Pi-Hole is a [DNS sinkhole](https://en.wikipedia.org/wiki/DNS_sinkhole) that is most known for blocking ads when you visit various sites. In my experience it will block a lot of telemtry requests, popups and images on on the sidebars of random sites. Although it will not block youtube ads or twitch ads, this is due to how those ads are delivered. Youtube delivers ads through the youtube domain so for Pi-Hole to block the ads it would have to block the whole youtube domain, which would include youtube.
-
-Pi-Hole in combination with cloudflared allows you to enable [DNS over HTTPS (DoH)](https://heimdalsecurity.com/blog/dns-over-https-doh/). This ensures that your DNS queries are encrypted, protecting them from being seen or manipulated.
+Pi-Hole acts as a [DNS sinkhole](https://en.wikipedia.org/wiki/DNS_sinkhole), blocking ads and telemetry requests. Paired with Cloudflared, it allows DNS over HTTPS (DoH), encrypting DNS queries.
 
 ``` Bash
 services:
